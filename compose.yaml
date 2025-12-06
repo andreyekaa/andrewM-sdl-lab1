@@ -9,7 +9,8 @@ services:
     shm_size: 512mb
     # or set shared memory limit when deploy via swarm stack
     volumes:
-      - ./pg_data:/var/lib/postgresql/data
+      #- ./pg_data:/var/lib/postgresql/data
+      - ./pg_data:/var/lib/postgresql/18/docker
     #  - type: tmpfs
     #    target: /dev/shm
     #    tmpfs:
@@ -26,16 +27,32 @@ services:
       - 8080:8080
 
 
-  app:
+  #app:
+  #  build: 
+  #    context: ./PY
+  #    dockerfile: Dockerfile  
+  #  depends_on:
+  #    - db
+  #  working_dir: /app
+  #  stdin_open: true
+  #  tty: true
+  #  volumes:
+  #    - ./PY/config.yaml:/app/config.yaml:ro
+
+  pinger:
     build: 
-      context: ./PY
+      context: ./PY2
       dockerfile: Dockerfile  
     depends_on:
       - db
     working_dir: /app
-    stdin_open: true
-    tty: true
+    restart: unless-stopped
+    env_file:
+      - .env
     volumes:
-      - ./PY/config.yaml:/app/config.yaml:ro
+      - ./logs:/logs
+
+volumes:
+  logs:
  
 
