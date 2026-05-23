@@ -1,0 +1,58 @@
+# Use postgres/example user/password credentials
+
+services:
+
+  db:
+    image: sdl/postgres:ru
+    restart: always
+    # set shared memory limit when using docker compose
+    shm_size: 512mb
+    # or set shared memory limit when deploy via swarm stack
+    volumes:
+      #- ./pg_data:/var/lib/postgresql/data
+      - ./pg_data:/var/lib/postgresql/18/docker
+    #  - type: tmpfs
+    #    target: /dev/shm
+    #    tmpfs:
+    #      size: 134217728 # 128*2^20 bytes = 128Mb
+    environment:
+      POSTGRES_PASSWORD: pass
+    ports:
+     - 5432:5432
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+
+
+  #app:
+  #  build: 
+  #    context: ./PY
+  #    dockerfile: Dockerfile  
+  #  depends_on:
+  #    - db
+  #  working_dir: /app
+  #  stdin_open: true
+  #  tty: true
+  #  volumes:
+  #    - ./PY/config.yaml:/app/config.yaml:ro
+
+  pinger:
+    build: 
+      context: ./PY2
+      dockerfile: Dockerfile  
+    depends_on:
+      - db
+    working_dir: /app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/logs
+
+volumes:
+  logs:
+ 
+
