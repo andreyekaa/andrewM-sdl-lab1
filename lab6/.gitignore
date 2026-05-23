@@ -1,0 +1,14 @@
+# PostgreSQL data dir
+pg_data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs
+*.log
+
+# Local secrets
+.secrets/

@@ -1,0 +1,40 @@
+2026-05-15T16:14:25.267Z INFO db_app Connected to DB.
+2026-05-15T16:18:20.106Z INFO db_app OK: select all from order_items
+2026-05-23T07:40:47.195Z INFO db_app Connected to DB.
+2026-05-23T07:41:20.579Z INFO db_app OK: select all from events
+2026-05-23T07:41:54.535Z INFO db_app OK: select from events by base_price
+2026-05-23T07:43:43.186Z INFO db_app OK: select from events by multiple columns
+2026-05-23T07:44:23.003Z INFO db_app OK: update one row in events (0 row(s) affected)
+2026-05-23T07:46:55.115Z INFO db_app OK: insert one row into venues (1 row(s) affected)
+2026-05-23T08:08:30.341Z INFO db_app OK: select all from events
+2026-05-23T08:08:58.020Z INFO db_app OK: select from events by base_price
+2026-05-23T08:09:29.426Z ERROR db_app Query failed. Please check the input data.
+2026-05-23T08:09:29.427Z DEBUG db_app DETAIL: 'utf-8' codec can't encode character '\udcd1' in position 2: surrogates not allowed
+2026-05-23T08:09:29.434Z DEBUG db_app TRACE: Traceback (most recent call last):
+  File "/app/main.py", line 538, in run_modify
+    cur.execute(query, params)
+  File "/usr/local/lib/python3.12/site-packages/psycopg/cursor.py", line 113, in execute
+    self._conn.wait(
+  File "/usr/local/lib/python3.12/site-packages/psycopg/connection.py", line 484, in wait
+    return waiting.wait(gen, self.pgconn.socket, interval=interval)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "psycopg_binary/_psycopg/waiting.pyx", line 219, in psycopg_binary._psycopg.wait_c
+  File "/usr/local/lib/python3.12/site-packages/psycopg/_cursor_base.py", line 205, in _execute_gen
+    pgq = self._convert_query(query, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/psycopg/_cursor_base.py", line 465, in _convert_query
+    pgq.convert(query, params)
+  File "/usr/local/lib/python3.12/site-packages/psycopg/_queries.py", line 92, in convert
+    self.dump(vars)
+  File "/usr/local/lib/python3.12/site-packages/psycopg/_queries.py", line 103, in dump
+    self.params = self._tx.dump_sequence(params, self._want_formats)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "psycopg_binary/_psycopg/transform.pyx", line 355, in psycopg_binary._psycopg.Transformer.dump_sequence
+  File "psycopg_binary/_psycopg/transform.pyx", line 403, in psycopg_binary._psycopg.Transformer.dump_sequence
+  File "psycopg_binary/types/string.pyx", line 96, in psycopg_binary._psycopg._StrDumper.cdump
+  File "psycopg_binary/types/string.pyx", line 55, in psycopg_binary._psycopg._BaseStrDumper.cdump
+UnicodeEncodeError: 'utf-8' codec can't encode character '\udcd1' in position 2: surrogates not allowed
+
+2026-05-23T08:10:48.362Z INFO db_app OK: insert one row into events (1 row(s) affected)
+2026-05-23T08:10:58.720Z INFO db_app OK: select all from events
+2026-05-23T08:11:47.849Z INFO db_app OK: update one row in events (1 row(s) affected)

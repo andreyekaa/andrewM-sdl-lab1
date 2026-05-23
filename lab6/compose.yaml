@@ -1,0 +1,123 @@
+services:
+
+  db:
+    image: sdl/postgres:ru
+    restart: always
+    # set shared memory limit when using docker compose
+    shm_size: 512mb
+    # or set shared memory limit when deploy via swarm stack
+    volumes:
+      #- ./pg_data:/var/lib/postgresql/data
+      - ./pg_data:/var/lib/postgresql/18/docker
+    #  - type: tmpfs
+    #    target: /dev/shm
+    #    tmpfs:
+    #      size: 134217728 # 128*2^20 bytes = 128Mb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-sdl}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    ports:
+     - 15432:5432
+    secrets:
+      - postgres_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 28080:8080
+
+  vault:
+    image: hashicorp/vault:1.18
+    restart: unless-stopped
+    cap_add:
+      - IPC_LOCK
+    entrypoint: ["/bin/sh", "/scripts/run-dev.sh"]
+    ports:
+      - 18200:8200
+    secrets:
+      - vault_token
+    volumes:
+      - ./vault:/scripts:ro
+      - vault_file:/vault/file
+    healthcheck:
+      test: ["CMD", "vault", "status", "-address=http://127.0.0.1:8200"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  vault-init:
+    image: hashicorp/vault:1.18
+    restart: "no"
+    depends_on:
+      vault:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD_FILE: /run/secrets/postgres_password
+      VAULT_TOKEN_FILE: /run/secrets/vault_token
+      VAULT_POLICY_NAME: ${VAULT_POLICY_NAME:-postgres-pinger-read}
+      VAULT_ROLE_NAME: ${VAULT_ROLE_NAME:-postgres-pinger}
+      APPROLE_OUTPUT_DIR: /approle
+    entrypoint: ["/bin/sh", "/scripts/seed.sh"]
+    secrets:
+      - postgres_password
+      - vault_token
+    volumes:
+      - ./vault:/scripts:ro
+      - ./.secrets/approle:/approle
+
+  #app:
+  #  build: 
+  #    context: ./PY
+  #    dockerfile: Dockerfile  
+  #  depends_on:
+  #    - db
+  #  working_dir: /app
+  #  stdin_open: true
+  #  tty: true
+  #  volumes:
+  #    - ./PY/config.yaml:/app/config.yaml:ro
+
+  pinger:
+    build: 
+      context: ./PY2
+      dockerfile: Dockerfile  
+    depends_on:
+      db:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      vault-init:
+        condition: service_completed_successfully
+    working_dir: /app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      VAULT_ROLE_ID_FILE: /run/approle/role_id
+      VAULT_SECRET_ID_FILE: /run/approle/secret_id
+    volumes:
+      - ./logs:/logs
+      - ./.secrets/approle:/run/approle:ro
+
+volumes:
+  logs:
+  vault_file:
+
+secrets:
+  postgres_password:
+    file: ./.secrets/postgres_password.txt
+  vault_token:
+    file: ./.secrets/vault_token.txt
+

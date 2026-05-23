@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    #ports:
+     # - "5432:5432"
+    volumes:
+      - ./pg_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: event-hub-cli:1.0
+    depends_on:
+      - db
+    stdin_open: true
+    tty: true
+    env_file:
+      - ./.env
+    volumes:
+      - ./logs:/logs
