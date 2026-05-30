@@ -9,3 +9,19 @@ __pycache__/
 
 # Logs
 *.log
+77/.venv/
+77/__pycache__/
+77/**/__pycache__/
+77/pg_data/
+77/logs/
+77/reports/
+77/dast/
+*.pyc
+77/.venv/
+77/__pycache__/
+77/**/__pycache__/
+77/pg_data/
+77/logs/
+77/reports/
+77/dast/
+*.pyc
